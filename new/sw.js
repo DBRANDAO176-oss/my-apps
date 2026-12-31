@@ -1,5 +1,5 @@
 // Keeps the whole app on the phone, so it opens with no internet. Clothes are not stored here.
-const SHELL = 'wn-shell-6ec92b7396', STUDIO = 'wn-studio-1';
+const SHELL = 'wn-shell-8ae0238997', STUDIO = 'wn-studio-1';
 const FILES = ['./', 'index.html', 'style.css', 'engine.js', 'db.js', 'app.js', 'studio.js', 'manifest.webmanifest', 'fonts/marcellus.woff2', 'fonts/figtree.woff2', 'icons/180.png', 'icons/192.png', 'icons/512.png', 'icons/mask.png', 'vendor/ort.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(K => Promise.all(K.filter(k => k.startsWith('wn-shell-') && k !== SHELL).map(k => caches.delete(k)))).then(() => self.clients.claim())));
