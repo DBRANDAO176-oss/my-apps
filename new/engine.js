@@ -75,6 +75,15 @@ function together(L, c) {
   const d = L.filter(i => MAIN.includes(i.cat)).map(lvl); s -= Math.max(0, Math.max(...d) - Math.min(...d) - 1.5) * 9;
   for (const i of L) if (i.set && L.some(x => x !== i && x.set === i.set)) s += 5; return s;
 }
+// every outfit gets a scarf. Headscarves come first, then any light one. A winter scarf is only for cold days
+const mainHex = i => i.colours?.[0]?.hex, gapOf = (a, b) => { const x = mainHex(a), y = mainHex(b); if (!x || !y) return 99; const p = lab(x), q = lab(y); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+const winter = i => i.cat === 'scarf' && !isHead(i) && wrm(i) >= 4, scarvesFor = (all, t) => { const P = all.filter(i => i.cat === 'scarf' && !i.wash && !i.todo), light = P.filter(i => !winter(i)); return light.length ? light : t < 15 ? P : []; };
+function scarfScore(i, L, c) {
+  const t = c.temp ?? 14, near = Math.min(99, ...L.filter(x => x !== i && MAIN.includes(x.cat)).map(x => gapOf(i, x))), busy = L.some(x => x !== i && ['full', 'top', 'mid', 'outer'].includes(x.cat) && patterned(x));
+  return together([...L.filter(x => x !== i), i], c) + alone(i, c) / 3 + (isHead(i) ? 25 : 0) + (near < 11 ? 9 : near < 18 ? 4 : 0) + feelOf(i, c.feel) + (mainHex(i) && neutral(mainHex(i)) ? 3 : 0) - (busy && patterned(i) ? 16 : 0) - (wrm(i) >= 3 && t > 19 ? 20 : 0);
+}
+const bestScarf = (all, L, c) => { const P = L.filter(i => i.cat !== 'scarf'); return scarvesFor(all, c.temp ?? 14).map(i => [i, scarfScore(i, P, c)]).sort((a, b) => b[1] - a[1])[0]?.[0]; };
+function scarfNote(L) { const s = L.find(i => i.cat === 'scarf'); if (!s) return ''; const m = L.filter(i => i !== s && MAIN.includes(i.cat)).map(i => [i, gapOf(s, i)]).sort((a, b) => a[1] - b[1])[0]; return m && m[1] < 11 ? `The scarf picks up the ${low1(m[0].name)}.` : mainHex(s) && neutral(mainHex(s)) && !patterned(s) ? 'A plain scarf keeps it calm.' : ''; }
 function outfits(all, c, n = 1) {
   const t = c.temp ?? 14, hold = (c.hold || []).filter(Boolean), held = k => hold.filter(i => i.cat === k), J = c.jitter ?? 8, r = () => Math.random() * J;
   const ok = all.filter(i => !i.wash && !i.todo && !(c.cover && ['full', 'bottom'].includes(i.cat) && len(i) !== 'long')), pool = (k, m) => held(k).length ? held(k) : ok.filter(i => i.cat === k).map(i => [i, alone(i, c) + heat(i, t) + r()]).sort((a, b) => b[1] - a[1]).slice(0, m).map(x => x[0]);
@@ -92,7 +101,7 @@ function outfits(all, c, n = 1) {
     if (c.occ !== 'home' && (t < 13 || c.rain || held('outer').length)) add('outer', true, i => (t > 8 || wrm(i) >= 3) && (t < 17 || wrm(i) <= 3) && (!c.rain || dry(i))); if (c.occ !== 'home' && !L.some(i => i.cat === 'outer') && t < 13) add('outer', true);
     if (t < 9 || cov() || held('mid').length || (t < 17 && !L.some(i => i.cat === 'outer'))) add('mid', true, solves);
     if (cov()) { L = L.filter(i => i.cat !== 'outer' || hold.includes(i)); add('outer', true, i => layer(i) && only(i) && !needCover([...L, i], c.cover).match(/arms|hips/)); }
-    if (c.head || held('scarf').length) add('scarf', true, i => !c.head || isHead(i)); else if (cov() === 'neck') add('scarf', true); else if (t < 8) add('scarf', false, i => wrm(i) >= 3);
+    { const sc = held('scarf')[0] || bestScarf(all, L, c); if (sc) { L.push(sc); s += (scarfScore(sc, L, c) - 90) * .15; } }
     if (cov()) continue; if (!['active', 'home'].includes(c.occ)) add('bag', false); for (const k of ['jewel', 'extra']) if (held(k).length) L.push(...held(k)); else if (k === 'jewel' && ['dinner', 'special'].includes(c.occ)) add('jewel', false);
     if (c.avoid?.has(keyOf(L))) s -= 40; out.push({ L, s });
   }
@@ -102,12 +111,13 @@ function outfits(all, c, n = 1) {
 }
 const low1 = s => s.charAt(0).toLowerCase() + s.slice(1);
 function titleOf(L) { const f = k => L.find(i => i.cat === k), a = f('full') || f('top') || f('mid') || L[0], b = f('bottom') || (f('full') && (f('outer') || f('shoes'))); return a ? a.name + (b && b !== a ? ' with ' + low1(b.name) : '') : 'Outfit'; }
-function whyOf(L, c) { const t = Math.round(c.temp ?? 14), o = L.some(i => i.cat === 'outer'), m = L.some(i => i.cat === 'mid'); const f = c.feel || [], soft = f.includes('soft') && L.filter(i => FEEL.soft.col.test(i.colour || '') && MAIN.includes(i.cat)).length > 1, plain = f.includes('minimal') && !L.some(patterned); return [soft && plain ? 'Soft shades, kept simple.' : soft ? 'Soft shades that sit well together.' : colourScore(L).note, o && m ? `Two layers for ${t}°.` : o || m ? `One layer for ${t}°.` : `Light enough for ${t}°.`, c.rain && L.some(i => i.cat === 'shoes' && dry(i)) ? 'The shoes cope with rain.' : ''].filter(Boolean).join(' '); }
+function whyOf(L, c) { const t = Math.round(c.temp ?? 14), o = L.some(i => i.cat === 'outer'), m = L.some(i => i.cat === 'mid'); const f = c.feel || [], soft = f.includes('soft') && L.filter(i => FEEL.soft.col.test(i.colour || '') && MAIN.includes(i.cat)).length > 1, plain = f.includes('minimal') && !L.some(patterned); return [soft && plain ? 'Soft shades, kept simple.' : soft ? 'Soft shades that sit well together.' : colourScore(L).note, o && m ? `Two layers for ${t}°.` : o || m ? `One layer for ${t}°.` : `Light enough for ${t}°.`, scarfNote(L), c.rain && L.some(i => i.cat === 'shoes' && dry(i)) ? 'The shoes cope with rain.' : ''].filter(Boolean).join(' '); }
 // other pieces for one place in an outfit, best first
-const swaps = (all, L, out, c) => { const rest = L.filter(i => i !== out); return all.filter(i => i.cat === out.cat && i !== out && !i.wash && !i.todo).map(i => ({ i, s: together([...rest, i], c) + (alone(i, c) + heat(i, c.temp ?? 14)) / 1.5 })).sort((a, b) => b.s - a.s); };
+const swaps = (all, L, out, c) => { const rest = L.filter(i => i !== out); return all.filter(i => i.cat === out.cat && i !== out && !i.wash && !i.todo).map(i => ({ i, s: i.cat === 'scarf' ? scarfScore(i, rest, c) - (winter(i) && (c.temp ?? 14) >= 15 ? 60 : 0) : together([...rest, i], c) + (alone(i, c) + heat(i, c.temp ?? 14)) / 1.5 })).sort((a, b) => b.s - a.s); };
 // what the wardrobe can't do yet
-function gaps(all, cover, head, feel = []) {
+function gaps(all, cover, feel = []) {
   const L = all.filter(i => !i.todo), n = (k, f = () => 1) => L.filter(i => i.cat === k && f(i)).length, out = [], say = (t, w) => out.push([t, w]); if (L.length < 8) return null;
+  const plainS = n('scarf', i => !winter(i) && !patterned(i)); if (plainS < 3) say(n('scarf') ? 'More plain scarves' : 'Scarves', `Every outfit needs one, and you have ${plainS || 'no'} plain light ${plainS === 1 ? 'scarf' : 'scarves'}. Start with ${feel.includes('soft') ? 'nude, cream and dusty pink' : 'black, cream and a mid tone'}, which go with most things.`);
   if (!n('bottom') && !n('full')) say('Trousers or a skirt', 'There is nothing to wear with your tops yet.');
   if (n('top') > 3 && n('bottom') < n('top') / 4) say('One more pair of trousers or a skirt', `You have ${n('top')} tops and ${n('bottom')} bottoms, so a neutral pair would make the most new outfits.`);
   if (n('bottom') > 2 && n('top') < n('bottom')) say('A plain top or two', `You have ${n('bottom')} bottoms and only ${n('top')} tops.`);
@@ -119,7 +129,6 @@ function gaps(all, cover, head, feel = []) {
     if (n('bottom', i => fit(i) === 'fitted') && !L.some(i => i.long ?? typeOf(i).lg)) say('A tunic or longline cardigan', 'Your fitted trousers need something longer over them.');
     if (n('top', i => long(i) && !patterned(i)) + n('full', long) < 3) say('Plain long-sleeved tops', `Two or three in ${shade} can sit under dresses and open layers all year.`);
   }
-  if (head && n('scarf', isHead) < 3) say('A few plain headscarves', `Start with ${feel.includes('soft') ? 'nude, cream and dusty pink' : 'black, cream and a mid tone'}. Those go with most outfits.`);
   if (feel.includes('soft') && !pale) say('A cream or off-white top layer', 'It softens darker clothes and goes with every pastel.');
   if (!n('outer', dry)) say('A coat that copes with rain', 'None of your coats or jackets is marked as good in the rain.');
   if (!n('outer', i => wrm(i) >= 4)) say('A warm winter coat', 'Nothing here is warm enough for a day near freezing.');
@@ -130,4 +139,4 @@ function gaps(all, cover, head, feel = []) {
   const plain = L.filter(i => ['top', 'bottom', 'full'].includes(i.cat) && !patterned(i) && i.colours?.[0] && neutral(i.colours[0].hex)).length, main = L.filter(i => ['top', 'bottom', 'full'].includes(i.cat)).length; if (main > 6 && plain < main / 3) say('More plain neutrals', 'Most of your pieces are colourful or patterned, so a plain neutral would link them.');
   return out;
 }
-if (typeof module !== 'undefined') module.exports = { outfits, swaps, gaps, colourScore, nameColour, TYPES, CATS, typeOf, keyOf, needCover, len, wrm, isHead, fit, patterned, feelOf };
+if (typeof module !== 'undefined') module.exports = { bestScarf, scarfScore, scarfNote, winter, outfits, swaps, gaps, colourScore, nameColour, TYPES, CATS, typeOf, keyOf, needCover, len, wrm, isHead, fit, patterned, feelOf };
