@@ -9,11 +9,26 @@
   }
   navigator.storage?.persist?.().catch(() => {});
   if (!('serviceWorker' in navigator)) return;
-  let first = true; try { first = !localStorage.getItem('ascend.offline'); } catch {}
-  if (first && (installed || !ios)) show('Saving ASCEND to this phone…');
-  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(() => {
-    if (!first) return;
+  const visible = installed || !ios;   // in Safari on iPhone the install steps show instead
+  let told = false; try { told = !!localStorage.getItem('ascend.offline'); } catch {}
+  const say = (text, ms) => { if (visible && !told) show(text, ms); };
+  const saved = async () => {
+    for (const k of await caches.keys()) if (k.startsWith('ascend-') && await (await caches.open(k)).match('app.js')) return true;
+    return false;
+  };
+  // Settles when this version is saved, and fails if the download fails. navigator.serviceWorker.ready would wait forever.
+  const done = reg => new Promise((ok, no) => {
+    const w = reg.installing;
+    if (!w) return reg.active || reg.waiting ? ok() : no();
+    w.addEventListener('statechange', () => {
+      if (w.state === 'activated') ok(); else if (w.state === 'redundant') reg.active ? ok() : no();
+    });
+  });
+  say('Saving ASCEND to this phone. Keep it open…');
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(done).then(saved).then(ok => {
+    if (!ok) throw 0;
+    if (!visible || told) return;
+    say('Ready. ASCEND now opens without internet.', 6000);
     try { localStorage.setItem('ascend.offline', '1'); } catch {}
-    if (installed || !ios) show('Ready. ASCEND now opens without internet.', 6000);
-  }).catch(() => { if (first && (installed || !ios)) show('Not saved for offline yet. Open ASCEND again with internet.', 8000); });
+  }).catch(() => say('Not saved for offline yet. Close ASCEND and open it again with internet.', 10000));
 })();
