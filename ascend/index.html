@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>ASCEND</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' data: blob:">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0908">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ASCEND">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="icon" href="icons/192.png">
+<style>
+@font-face{font-family:"Nunito";font-weight:200 1000;font-display:swap;src:url(fonts/nunito-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Nunito";font-weight:200 1000;font-display:swap;src:url(fonts/nunito.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+html,body{height:100%;margin:0;background:#0a0908}
+body{overflow:hidden;-webkit-tap-highlight-color:transparent}
+#root{display:flex;height:100%;flex:1}
+#wait{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;color:#ff5a1f;font:700 34px "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.03em}
+#wait p{margin:0;color:#978b82;font:600 14px Nunito,system-ui,sans-serif;letter-spacing:0;text-align:center;max-width:280px}
+#root:not(:empty)+#wait{display:none}
+[hidden]{display:none!important}
+#bar{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 10px);z-index:99;padding:12px 16px;border-radius:14px;background:#2a1a12;border:1.5px solid #ff5a1f;color:#ffe9df;font:700 14px Nunito,system-ui,sans-serif;text-align:center;pointer-events:none}
+#install{position:fixed;inset:0;z-index:98;box-sizing:border-box;overflow:auto;background:#0a0908;color:#f7f1ea;padding:48px 28px 32px;font:600 17px/1.45 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px}
+#install img{width:88px;border-radius:20px}#install h1{margin:0;font:700 34px/1.1 "Barlow Condensed",sans-serif;color:#ff5a1f;text-align:center}
+#install ol{margin:0;padding-left:24px;max-width:320px}#install li{margin:10px 0}
+#install button{min-height:44px;background:none;border:0;color:#b5a89e;font:700 15px Nunito,system-ui,sans-serif;text-decoration:underline}
+</style>
+</head>
+<body>
+<div id="root"></div><div id="wait">ASCEND<p id="msg">Getting your day ready…</p></div>
+<div id="bar" role="status" hidden></div>
+<div id="install" hidden><img src="icons/180.png" alt=""><h1>Put ASCEND on your Home Screen</h1>
+<ol><li>Tap the Share button in Safari. It may be under the three dots.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open ASCEND from its new icon while you still have internet, and wait for “Ready”.</li></ol>
+<button id="here">Use it in Safari instead</button></div>
+<noscript>ASCEND needs JavaScript to run.</noscript>
+<script>addEventListener('error',function(e){if(!document.getElementById('root').firstChild)document.getElementById('msg').textContent='ASCEND could not start. Close this page and open it again.';},true)</script>
+<script src="app.js" defer></script>
+<script src="offline.js" defer></script>
+</body>
+</html>
