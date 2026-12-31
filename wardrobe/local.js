@@ -42,7 +42,7 @@ window.LOCAL = (() => {
   async function save() {
     if (!('serviceWorker' in navigator)) return tell('failed'); const had = await saved().catch(() => false); if (had && navigator.serviceWorker.controller) tell('ok', true); else tell('saving');
     try {
-      const r = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); if (had) { if (off.state !== 'ok') tell('ok', true); return; }
+      const r = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); if (had) { if (off.state !== 'ok') tell('ok', true); r.update().catch(() => {}); return; } // looks for a newer version each time it opens with internet
       for (let t = Date.now(); !(r.active && await saved());) { if (!r.installing && !r.waiting && !r.active || Date.now() - t > 9e4) throw Error('sw'); await new Promise(o => setTimeout(o, 300)); } tell('ok');
     } catch (e) { tell(had ? 'ok' : 'failed', had); }
   }
