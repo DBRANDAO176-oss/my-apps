@@ -1,0 +1,5 @@
+Open source parts used by this app
+ONNX Runtime Web 1.14.0 (vendor/ort.js, vendor/ort-wasm-simd.wasm): MIT, Microsoft
+U2-Net p and Silueta background models (vendor/u2netp.wasm, vendor/cut0.wasm, vendor/cut1.wasm; the model files in a plain container): Apache 2.0, from the U-2-Net and rembg projects
+Marcellus and Figtree fonts (fonts/): SIL Open Font License 1.1
+Forecasts: Open-Meteo.com, CC BY 4.0

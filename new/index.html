@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wardrobe</title>
+<meta name="claude:search" content="A personal wardrobe app that works on a phone with no internet. Photograph clothes and it cuts them out, then builds outfits for the weather and the day, saves looks, and makes packing lists. It starts empty and keeps everything on the phone. White pages with a deep berry header and clothes laid out flat. Similar to a digital closet or capsule wardrobe planner.">
+<meta name="theme-color" content="#7a1636"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Wardrobe"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/180.png"><link rel="icon" href="icons/192.png">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><b id="hi">Wardrobe</b><span id="net" role="status"></span></header>
+<main>
+<section id="today"><div id="install"></div>
+  <h1 id="todayT">What are you wearing today?</h1>
+  <div id="ask"><div class="chips" id="occ" role="group" aria-label="What the day is for"></div><div id="wx"></div><button class="go" data-act="dress">Choose my outfit</button></div>
+  <div id="held"></div><div id="looks"></div></section>
+<section id="clothes" hidden><div class="row sp"><h1>Clothes</h1><label class="btn go" for="files">Add clothes</label></div>
+  <div id="queue" role="status"></div><div id="tools"><input id="q" type="search" placeholder="Search your clothes" aria-label="Search your clothes"><select id="sort" aria-label="Sort"><option value="new">Newest</option><option value="colour">By colour</option><option value="least">Least worn</option><option value="most">Most worn</option></select></div><div class="chips" id="cats"></div><div id="rails"></div></section>
+<section id="outfits" hidden><h1>Outfits</h1><div class="tabs" id="oTabs" role="tablist"></div><div id="oBody"></div></section>
+<section id="pack" hidden><h1>Pack for a trip</h1><div id="trip"></div></section>
+<section id="more" hidden><h1>More</h1><div id="moreBody"></div></section>
+</main>
+<input id="files" class="hid" type="file" accept="image/*" multiple><input id="again" class="hid" type="file" accept="image/*"><input id="restore" class="hid" type="file"><input id="ideaFile" class="hid" type="file">
+<nav aria-label="Main"></nav>
+<div id="note" role="status" hidden><span></span><button data-act="undo" hidden>Undo</button></div>
+<dialog id="dlg" aria-labelledby="dT"></dialog>
+<script src="engine.js"></script><script src="db.js"></script><script src="app.js"></script>
+</body></html>
