@@ -32,10 +32,21 @@ window.LOCAL = (() => {
     for (const k in mem) delete mem[k]; Object.assign(mem, next); mem['local/copy'] = { d: { at: j.at, loaded: Date.now(), small: j.small }, c: 0 }; Object.keys(subs).forEach(fire); return { items: Object.keys(j.data.items).length, kept };
   }
   // the photo studio (about 60 MB) is fetched once, in the background, so new clothes can be cut out offline
-  const STUDIO = ['vendor/u2netp.onnx', 'vendor/silueta.onnx'];
+  const STUDIO = ['vendor/ort-wasm-simd.wasm', 'vendor/u2netp.onnx', 'vendor/silueta.onnx'];
   const studioHas = async () => { try { const c = await caches.open('wm-studio-1'); for (const u of STUDIO) if (!await c.match(u)) return false; return true; } catch (e) { return false; } };
   const studioGet = async () => { const c = await caches.open('wm-studio-1'); for (const u of STUDIO) if (!await c.match(u)) { const r = await fetch(u); if (!r.ok) throw Error('studio'); await c.put(u, r); } };
-  const sw = navigator.serviceWorker?.register('sw.js').then(() => navigator.serviceWorker.ready).catch(() => null);
+  const home = () => navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  // The app itself (about 1 MB) is saved first and checked, before anything bigger. off.state: saving, ok or failed. The bar at the top says which.
+  const off = { state: 'saving' }, saved = async () => { const N = (await caches.keys()).filter(k => k.startsWith('wm-app-')); for (const k of N) if (await (await caches.open(k)).match('all-saved')) return true; return false; };
+  const tell = (state, was) => { off.state = state; const b = document.getElementById('offBar'); if (!b) return; const T = { saving: 'Saving the app to this phone. Keep it open.', ok: 'Ready. My wardrobe now opens without internet.', failed: "The app isn't saved to this phone yet." }; document.querySelectorAll('.offs').forEach(e => e.textContent = T[state]); if (was) return; b.textContent = T[state]; b.hidden = false; if (state === 'failed') { const t = document.createElement('button'); t.textContent = 'Try again'; t.onclick = () => save(); b.append(t); } if (state === 'ok') setTimeout(() => b.hidden = true, 12000); };
+  async function save() {
+    if (!('serviceWorker' in navigator)) return tell('failed'); const had = await saved().catch(() => false); if (had && navigator.serviceWorker.controller) tell('ok', true); else tell('saving');
+    try {
+      const r = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); if (had) { if (off.state !== 'ok') tell('ok', true); return; }
+      for (let t = Date.now(); !(r.active && await saved());) { if (!r.installing && !r.waiting && !r.active || Date.now() - t > 9e4) throw Error('sw'); await new Promise(o => setTimeout(o, 300)); } tell('ok');
+    } catch (e) { tell(had ? 'ok' : 'failed', had); }
+  }
+  const sw = document.readyState === 'loading' ? new Promise(o => addEventListener('DOMContentLoaded', () => save().then(o))) : save(); addEventListener('online', () => { if (off.state === 'failed') save(); });
   const persist = () => navigator.storage?.persist?.().catch(() => false);
-  return { ready, load, studioHas, studioGet, sw, persist, changed: () => Object.values(mem).filter(m => m.c).length, info: () => mem['local/copy']?.d, home: () => navigator.standalone || matchMedia('(display-mode: standalone)').matches, cols: () => { const o = {}; for (const k in mem) if (!mem[k].gone && !k.startsWith('local/')) { const [c, ...r] = k.split('/'); (o[c] ||= {})[r.join('/')] = clone(mem[k].d); } return o; } };
+  return { ready, load, studioHas, studioGet, sw, off, persist, changed: () => Object.values(mem).filter(m => m.c).length, info: () => mem['local/copy']?.d, home, cols: () => { const o = {}; for (const k in mem) if (!mem[k].gone && !k.startsWith('local/')) { const [c, ...r] = k.split('/'); (o[c] ||= {})[r.join('/')] = clone(mem[k].d); } return o; } };
 })();

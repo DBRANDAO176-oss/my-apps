@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My wardrobe</title>
 <link rel="stylesheet" href="fonts/fonts.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="My wardrobe"><meta name="robots" content="noindex"><meta name="theme-color" content="#ffffff">
-<style>#hw{padding:28px 24px;width:min(480px,92vw)}#hw p{margin-top:10px}.lsave{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--ink);padding:16px 20px calc(16px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.lsave p{flex:1 1 200px}</style>
+<style>#hw{padding:28px 24px;width:min(480px,92vw)}#hw p{margin-top:10px}.lsave{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--ink);padding:16px 20px calc(16px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.lsave p{flex:1 1 200px}#offBar{background:var(--ink);color:#fff;font-size:15px;padding:12px 20px;text-align:center}#offBar button{color:#fff;min-height:36px;margin-left:10px;background:none;border-color:#fff}</style>
 <style>
 :root{color-scheme:light;--bg:#fff;--ink:#141414;--mute:#6b6866;--line:#e6e4e2;--soft:#f5f4f3;--stage:#e6e6e7}
 *{box-sizing:border-box;min-width:0}html{height:100%}body{min-height:100%}
@@ -35,7 +35,7 @@ nav a[aria-current]{color:var(--ink);border-color:var(--ink)}
 main>section{scroll-margin-top:300px;padding-block:clamp(26px,4vw,56px) 110px}
 @media(max-width:560px){nav .wrap{justify-content:space-between;gap:10px}nav a{font-size:14.5px}}
 </style>
-<nav aria-label="Sections"><div class="wrap"><a href="#today">Today</a><a href="#wardrobe">Wardrobe</a><a href="#tryon">Try on</a><a href="#trips">Pack</a><a href="#shop">Shop</a><a href="#style">Style</a></div></nav>
+<div id="offBar" role="status" hidden></div><nav aria-label="Sections"><div class="wrap"><a href="#today">Today</a><a href="#wardrobe">Wardrobe</a><a href="#tryon">Try on</a><a href="#trips">Pack</a><a href="#shop">Shop</a><a href="#style">Style</a></div></nav>
 <div id="note" role="status" hidden><div class="wrap row sp"><span id="noteText"></span><span class="row" style="flex-wrap:nowrap"><button class="link" data-act="undo" id="noteUndo" hidden>Undo</button><button class="link" data-act="closeNote">Close</button></span></div></div>
 <main>
 <style>
