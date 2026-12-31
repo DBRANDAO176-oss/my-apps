@@ -114,29 +114,12 @@ function titleOf(L) { const f = k => L.find(i => i.cat === k), a = f('full') || 
 function whyOf(L, c) { const t = Math.round(c.temp ?? 14), o = L.some(i => i.cat === 'outer'), m = L.some(i => i.cat === 'mid'); const f = c.feel || [], soft = f.includes('soft') && L.filter(i => FEEL.soft.col.test(i.colour || '') && MAIN.includes(i.cat)).length > 1, plain = f.includes('minimal') && !L.some(patterned); return [soft && plain ? 'Soft shades, kept simple.' : soft ? 'Soft shades that sit well together.' : colourScore(L).note, o && m ? `Two layers for ${t}°.` : o || m ? `One layer for ${t}°.` : `Light enough for ${t}°.`, scarfNote(L), c.rain && L.some(i => i.cat === 'shoes' && dry(i)) ? 'The shoes cope with rain.' : ''].filter(Boolean).join(' '); }
 // other pieces for one place in an outfit, best first
 const swaps = (all, L, out, c) => { const rest = L.filter(i => i !== out); return all.filter(i => i.cat === out.cat && i !== out && !i.wash && !i.todo).map(i => ({ i, s: i.cat === 'scarf' ? scarfScore(i, rest, c) - (winter(i) && (c.temp ?? 14) >= 15 ? 60 : 0) : together([...rest, i], c) + (alone(i, c) + heat(i, c.temp ?? 14)) / 1.5 })).sort((a, b) => b.s - a.s); };
-// what the wardrobe can't do yet
-function gaps(all, cover, feel = []) {
-  const L = all.filter(i => !i.todo), n = (k, f = () => 1) => L.filter(i => i.cat === k && f(i)).length, out = [], say = (t, w) => out.push([t, w]); if (L.length < 8) return null;
-  const plainS = n('scarf', i => !winter(i) && !patterned(i)); if (plainS < 3) say(n('scarf') ? 'More plain scarves' : 'Scarves', `Every outfit needs one, and you have ${plainS || 'no'} plain light ${plainS === 1 ? 'scarf' : 'scarves'}. Start with ${feel.includes('soft') ? 'nude, cream and dusty pink' : 'black, cream and a mid tone'}, which go with most things.`);
-  if (!n('bottom') && !n('full')) say('Trousers or a skirt', 'There is nothing to wear with your tops yet.');
-  if (n('top') > 3 && n('bottom') < n('top') / 4) say('One more pair of trousers or a skirt', `You have ${n('top')} tops and ${n('bottom')} bottoms, so a neutral pair would make the most new outfits.`);
-  if (n('bottom') > 2 && n('top') < n('bottom')) say('A plain top or two', `You have ${n('bottom')} bottoms and only ${n('top')} tops.`);
-  const long = i => sleeve(i) === 'long', pale = L.some(i => ['mid', 'outer', 'top'].includes(i.cat) && long(i) && /cream|white|beige/i.test(i.colour)), shade = feel.includes('soft') ? 'cream, blush or sage' : 'black, cream or beige';
-  if (cover) {
-    const bare = L.filter(i => ['full', 'top'].includes(i.cat) && !long(i)).length, light = n('mid', i => long(i) && wrm(i) < 3) + n('outer', i => long(i) && typeOf(i).ind && wrm(i) < 3);
-    if (!light) say('A light long-sleeved layer', `${bare ? `It would cover the ${bare} short-sleeved ${bare > 1 ? 'pieces' : 'piece'} you have without adding warmth. ` : 'It makes summer outfits easier. '}An open kimono, a fine knit or an open abaya in ${shade} would do it.`);
-    if (n('bottom', i => len(i) === 'long' && fit(i) !== 'fitted') < 2 ) say('A maxi skirt or wide-leg trousers', 'Loose and full length, so they work with nearly every top you own.');
-    if (n('bottom', i => fit(i) === 'fitted') && !L.some(i => i.long ?? typeOf(i).lg)) say('A tunic or longline cardigan', 'Your fitted trousers need something longer over them.');
-    if (n('top', i => long(i) && !patterned(i)) + n('full', long) < 3) say('Plain long-sleeved tops', `Two or three in ${shade} can sit under dresses and open layers all year.`);
-  }
-  if (feel.includes('soft') && !pale) say('A cream or off-white top layer', 'It softens darker clothes and goes with every pastel.');
-  if (!n('outer', dry)) say('A coat that copes with rain', 'None of your coats or jackets is marked as good in the rain.');
-  if (!n('outer', i => wrm(i) >= 4)) say('A warm winter coat', 'Nothing here is warm enough for a day near freezing.');
-  if (!n('shoes', dry)) say('Shoes for wet days', 'None of your shoes is marked as good in the rain.');
-  if (!n('shoes', i => lvl(i) >= 4)) say('Dressy shoes', 'Your smartest outfits have no shoes to match.');
-  if (!n('mid')) say('A jumper or cardigan', 'You have no layer for in-between weather.');
-  if (!L.some(i => ['full', 'top'].includes(i.cat) && lvl(i) >= 4)) say('Something for a special occasion', 'Nothing here is marked as dressy.');
-  const plain = L.filter(i => ['top', 'bottom', 'full'].includes(i.cat) && !patterned(i) && i.colours?.[0] && neutral(i.colours[0].hex)).length, main = L.filter(i => ['top', 'bottom', 'full'].includes(i.cat)).length; if (main > 6 && plain < main / 3) say('More plain neutrals', 'Most of your pieces are colourful or patterned, so a plain neutral would link them.');
+// whether the wardrobe is balanced. What to add is in guide.js
+function balance(all) {
+  const L = all.filter(i => !i.todo), n = k => L.filter(i => i.cat === k).length, out = [], T = n('top') + n('mid'), B = n('bottom'), main = L.filter(i => ['top', 'bottom', 'full'].includes(i.cat)), plain = main.filter(i => !patterned(i) && i.colours?.[0] && neutral(i.colours[0].hex)).length;
+  if (T > 3 && B < T / 4) out.push(`You have ${T} tops and layers and ${B} ${B === 1 ? 'skirt or pair of trousers' : 'skirts and trousers'}, so another neutral bottom half makes the most new outfits.`);
+  if (B > 2 && n('top') < B) out.push(`You have ${B} skirts and trousers and only ${n('top')} tops, so plain tops come first.`);
+  if (main.length > 6 && plain < main.length / 3) out.push('Most of your clothes are colourful or patterned. Plain neutrals would link them.');
   return out;
 }
-if (typeof module !== 'undefined') module.exports = { bestScarf, scarfScore, scarfNote, winter, outfits, swaps, gaps, colourScore, nameColour, TYPES, CATS, typeOf, keyOf, needCover, len, wrm, isHead, fit, patterned, feelOf };
+if (typeof module !== 'undefined') module.exports = { bestScarf, scarfScore, scarfNote, winter, outfits, swaps, balance, colourScore, nameColour, TYPES, CATS, typeOf, keyOf, needCover, len, wrm, isHead, fit, patterned, feelOf };
