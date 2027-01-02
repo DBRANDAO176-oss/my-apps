@@ -1,6 +1,6 @@
 // Keeps a full copy of ASCEND on the phone, so it opens with no internet.
 // Only touches caches that start with "ascend-": other apps share this address.
-const CACHE = 'ascend-8905795b6fac', FILES = ["./", "app.js", "fonts/barlow-ext.woff2", "fonts/barlow.woff2", "fonts/nunito-ext.woff2", "fonts/nunito.woff2", "icons/180.png", "icons/192.png", "icons/512.png", "manifest.webmanifest", "offline.js"];
+const CACHE = 'ascend-6f3403dab8d7', FILES = ["./", "app.js", "fonts/barlow-ext.woff2", "fonts/barlow.woff2", "fonts/nunito-ext.woff2", "fonts/nunito.woff2", "icons/180.png", "icons/192.png", "icons/512.png", "manifest.webmanifest", "offline.js"];
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(CACHE);
   await c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })));
