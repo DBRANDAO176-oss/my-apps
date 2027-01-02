@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>ASCEND</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0a0908">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -31,6 +31,7 @@ body{overflow:hidden;-webkit-tap-highlight-color:transparent}
 #install img{width:88px;border-radius:20px}#install h1{margin:0;font:700 34px/1.1 "Barlow Condensed",sans-serif;color:#ff5a1f;text-align:center}
 #install ol{margin:0;padding-left:24px;max-width:320px}#install li{margin:10px 0}
 #install button{min-height:44px;background:none;border:0;color:#b5a89e;font:700 15px Nunito,system-ui,sans-serif;text-decoration:underline}
+#link{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:#0a0908;color:#f7f1ea;font:600 16px/1.45 Nunito,system-ui,sans-serif}#link>div{display:grid;gap:12px;width:100%;max-width:360px}#link h2,#link p{margin:0}#link input{box-sizing:border-box;width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid #5a4a40;background:#1a1614;color:inherit;font:inherit}#link button{min-height:48px;border:0;border-radius:14px;background:#ff5a1f;color:#1a0d06;font:800 16px Nunito,system-ui,sans-serif}#link .no{background:#231e1b;color:#f7f1ea}#link button:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -41,6 +42,7 @@ body{overflow:hidden;-webkit-tap-highlight-color:transparent}
 <button id="here">Use it in Safari instead</button></div>
 <noscript>ASCEND needs JavaScript to run.</noscript>
 <script>addEventListener('error',function(e){if(!document.getElementById('root').firstChild)document.getElementById('msg').textContent='ASCEND could not start. Close this page and open it again.';},true)</script>
+<script src="link.js" defer></script>
 <script src="app.js" defer></script>
 <script src="offline.js" defer></script>
 </body>
